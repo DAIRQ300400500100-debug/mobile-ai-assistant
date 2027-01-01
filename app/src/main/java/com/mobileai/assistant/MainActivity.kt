@@ -90,6 +90,7 @@ class MainActivity : ComponentActivity() {
                             onVoice = vm::setVoice,
                             onContinuous = vm::setContinuous,
                             onWakeWord = vm::setWakeWord,
+                            onBackgroundService = vm::setBackgroundService,
                             onModel = vm::setModel,
                             onProvider = vm::setProvider,
                             onRefresh = vm::refreshSettings

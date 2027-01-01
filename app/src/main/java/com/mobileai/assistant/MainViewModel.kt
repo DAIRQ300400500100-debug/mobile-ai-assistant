@@ -43,6 +43,7 @@ data class UiState(
     val voiceOutput: Boolean = true,
     val continuous: Boolean = false,
     val wakeWord: Boolean = false,
+    val backgroundService: Boolean = false,
     val model: String = Provider.GROQ.defaultModel,
     val permissions: List<PermissionItem> = emptyList(),
     val snackbar: String? = null
@@ -87,6 +88,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 voiceOutput = prefs.voiceOutput,
                 continuous = prefs.continuousListening,
                 wakeWord = prefs.wakeWord,
+                backgroundService = prefs.isServiceEnabled,
                 model = prefs.model,
                 permissions = Permissions.checklist(getApplication())
             )
@@ -110,6 +112,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setVoice(v: Boolean) { prefs.voiceOutput = v; if (!v) speaker.stop(); refreshSettings() }
     fun setContinuous(v: Boolean) { prefs.continuousListening = v; refreshSettings() }
     fun setWakeWord(v: Boolean) { prefs.wakeWord = v; refreshSettings() }
+    fun setBackgroundService(enabled: Boolean) {
+        prefs.isServiceEnabled = enabled
+        refreshSettings()
+        if (enabled) {
+            AssistantForegroundService.startService(getApplication())
+        } else {
+            AssistantForegroundService.stopService(getApplication())
+        }
+    }
     fun setModel(m: String) { prefs.model = m; refreshSettings() }
     fun snackbarHandled() = _state.update { it.copy(snackbar = null) }
 

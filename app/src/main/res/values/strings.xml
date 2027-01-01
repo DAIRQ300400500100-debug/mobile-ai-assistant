@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">المساعد</string>
     <string name="accessibility_description">اختياري ومتوقف افتراضيًا. يُستخدم لثلاثة أشياء فقط: قفل الشاشة، قراءة الشاشة الحالية لما تطلب ذلك صراحةً، والضغط على عنصر تقوله. لا يسجّل أي شيء ولا يرسل حاجة من نفسه، وممكن توقفه في أي وقت.</string>
+    <string name="channel_name">المساعد الصوتي</string>
+    <string name="channel_description">خدمة الاستماع الخلفي للمساعد الصوتي</string>
 </resources>

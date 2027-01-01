@@ -80,6 +80,11 @@ class Prefs(context: Context) {
         get() = plain.getBoolean(KEY_WAKE, false)
         set(value) = plain.edit().putBoolean(KEY_WAKE, value).apply()
 
+    /** Service enabled for background listening (foreground service). */
+    var isServiceEnabled: Boolean
+        get() = plain.getBoolean(KEY_SERVICE_ENABLED, false)
+        set(value) = plain.edit().putBoolean(KEY_SERVICE_ENABLED, value).apply()
+
     var hasDisclosedAccessibility: Boolean
         get() = plain.getBoolean(KEY_DISCLOSED_A11Y, false)
         set(value) = plain.edit().putBoolean(KEY_DISCLOSED_A11Y, value).apply()
@@ -97,6 +102,7 @@ class Prefs(context: Context) {
         private const val KEY_WAKE = "wake_word"
         private const val KEY_MODEL = "model"
         private const val KEY_DISCLOSED_A11Y = "disclosed_a11y"
+        private const val KEY_SERVICE_ENABLED = "service_enabled"
     }
 }
 

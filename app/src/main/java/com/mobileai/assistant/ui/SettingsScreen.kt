@@ -60,6 +60,7 @@ import com.mobileai.assistant.data.Prefs
 import com.mobileai.assistant.data.Provider
 import com.mobileai.assistant.tools.AssistantAdminReceiver
 import com.mobileai.assistant.tools.PermissionItem
+import com.mobileai.assistant.AssistantForegroundService
 import com.mobileai.assistant.tools.ScreenReaderService
 import java.util.Locale
 
@@ -73,6 +74,7 @@ fun SettingsScreen(
     onVoice: (Boolean) -> Unit,
     onContinuous: (Boolean) -> Unit,
     onWakeWord: (Boolean) -> Unit,
+    onBackgroundService: (Boolean) -> Unit,
     onProvider: (Provider) -> Unit,
     onModel: (String) -> Unit,
     onRefresh: () -> Unit
@@ -177,8 +179,8 @@ fun SettingsScreen(
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.padding(8.dp)) {
                     ToggleRow(if (ar) "الرد بالصوت (TTS عربي)" else "Speak replies (Arabic TTS)", state.voiceOutput, onVoice)
-                    ToggleRow(if (ar) "الاستماع المستمر" else "Continuous listening", state.continuous, onContinuous,
-                        subtitle = if (ar) "بيفضل يسمع بعد كل رد" else "Keeps listening after each reply")
+                    ToggleRow(if (ar) "الاستماع الخلفية" else "Background listening", state.backgroundService, onBackgroundService,
+                        subtitle = if (ar) "يبقى التطبيق جاهزاً للتعامل مع الأوامر بصوتك من أي شاشة" else "App stays ready to hear voice commands from any screen")
                 }
             }
 
