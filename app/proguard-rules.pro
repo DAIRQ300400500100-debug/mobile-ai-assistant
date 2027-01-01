@@ -1,0 +1,2 @@
+-keep class com.mobileai.assistant.** { *; }
+-dontwarn org.json.**

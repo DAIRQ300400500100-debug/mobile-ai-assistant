@@ -1,0 +1,35 @@
+# Gradle / Android
+*.iml
+.gradle/
+local.properties
+.idea/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Signing — NEVER commit
+keystore.properties
+*.jks
+*.keystore
+release-keystore*
+signing/
+
+# Secrets
+secrets.properties
+.env
+.env.*
+*.secret
+api_key*
+local.secrets*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
