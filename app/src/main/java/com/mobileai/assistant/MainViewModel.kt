@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mobileai.assistant.ai.AssistantEngine
 import com.mobileai.assistant.data.Prefs
+import com.mobileai.assistant.data.Provider
 import com.mobileai.assistant.tools.DeviceTools
 import com.mobileai.assistant.tools.PermissionItem
 import com.mobileai.assistant.tools.Permissions
@@ -35,12 +36,14 @@ data class UiState(
     val messages: List<Message> = emptyList(),
     val listening: ListeningState = ListeningState.IDLE,
     val partial: String = "",
+    val provider: Provider = Provider.GROQ,
     val hasApiKey: Boolean = false,
+    val apiKey: String = "",
     val language: String = "ar",
     val voiceOutput: Boolean = true,
     val continuous: Boolean = false,
     val wakeWord: Boolean = false,
-    val model: String = Prefs.MODEL_HAIKU,
+    val model: String = Provider.GROQ.defaultModel,
     val permissions: List<PermissionItem> = emptyList(),
     val snackbar: String? = null
 )
@@ -68,33 +71,41 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun greeting(lang: String) = if (lang == "ar")
-        "أهلًا! أنا المساعد. اضغط على الميكروفون واتكلم، أو اكتب أمرك تحت.\nجرّب: \"شغّل الكشاف\" أو \"البطارية كام؟\""
-    else "Hi! Tap the mic and speak, or type below.\nTry: \"turn on the flashlight\" or \"battery status\"."
+        "أهلًا! أنا المساعد. اضغط على الميكروفون واتكلم، أو اكتب أمرك تحت.\nالأوامر المحلية (كشاف، صوت، بطارية...) شغالة مجانًا بدون إنترنت."
+    else "Hi! Tap the mic and speak, or type below.\nOffline commands (flashlight, volume, battery...) work for free."
 
     fun refreshSettings() {
         val lang = prefs.language
+        val currentProvider = Provider.byId(prefs.provider)
+        val key = prefs.keyFor(currentProvider.id)
         _state.update {
             it.copy(
-                hasApiKey = prefs.apiKey.isNotBlank(),
+                provider = currentProvider,
+                hasApiKey = key.isNotBlank(),
+                apiKey = key,
                 language = lang,
                 voiceOutput = prefs.voiceOutput,
                 continuous = prefs.continuousListening,
                 wakeWord = prefs.wakeWord,
                 model = prefs.model,
-                permissions = Permissions.checklist(getApplication()).map { p ->
-                    if (p.id == "accessibility") p else p
-                }
+                permissions = Permissions.checklist(getApplication())
             )
         }
     }
 
     // ---------------------------------------------------------------- settings actions
 
+    fun setProvider(p: Provider) {
+        prefs.provider = p.id
+        refreshSettings()
+    }
+
     fun saveApiKey(key: String) {
-        prefs.apiKey = key
+        prefs.setKeyFor(prefs.provider, key)
         refreshSettings()
         _state.update { it.copy(snackbar = if (key.isBlank()) "تم حذف المفتاح" else "تم حفظ المفتاح ✓") }
     }
+
     fun setLanguage(l: String) { prefs.language = l; refreshSettings() }
     fun setVoice(v: Boolean) { prefs.voiceOutput = v; if (!v) speaker.stop(); refreshSettings() }
     fun setContinuous(v: Boolean) { prefs.continuousListening = v; refreshSettings() }
@@ -125,7 +136,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         })
     }
 
-    /** Called when the user refuses the microphone permission. */
     fun onMicDenied() {
         _state.update {
             it.copy(
@@ -163,8 +173,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (prefs.voiceOutput) {
                 _state.update { it.copy(listening = ListeningState.SPEAKING) }
                 speaker.speak(outcome.reply)
-                // Wait for speech to finish before re-arming the mic (continuous mode),
-                // otherwise the recognizer hears its own reply.
                 speaker.awaitDone(timeoutMs = 15_000)
             }
             _state.update { it.copy(listening = ListeningState.IDLE) }

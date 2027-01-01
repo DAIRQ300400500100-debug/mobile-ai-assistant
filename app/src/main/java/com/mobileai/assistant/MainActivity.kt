@@ -91,6 +91,7 @@ class MainActivity : ComponentActivity() {
                             onContinuous = vm::setContinuous,
                             onWakeWord = vm::setWakeWord,
                             onModel = vm::setModel,
+                            onProvider = vm::setProvider,
                             onRefresh = vm::refreshSettings
                         )
                     } else {
